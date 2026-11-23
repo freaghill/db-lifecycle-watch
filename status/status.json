@@ -3,9 +3,13 @@
   "data_verified_oldest": "2026-11-04",
   "records": 20,
   "sources_changed": [
+    "aws-rds-extended-support-charges",
+    "aws-rds-extended-support-overview",
+    "aws-rds-mysql-version-management",
+    "azure-postgresql-version-policy",
     "azure-retail-prices-extended-support"
   ],
-  "sources_checked_on": "2026-11-16",
+  "sources_checked_on": "2026-11-23",
   "sources_failed": [],
   "sources_ok": 9,
   "sources_total": 9
