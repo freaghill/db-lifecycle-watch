@@ -103,6 +103,12 @@
       "region": "eastus2"
     },
     {
+      "effective_start": "2026-12-01T00:00:00Z",
+      "meter": "Extended Support vCore",
+      "price": 0.07,
+      "region": "eastus3"
+    },
+    {
       "effective_start": "2025-11-01T00:00:00Z",
       "meter": "Extended Support vCore",
       "price": 0.09,
@@ -167,6 +173,12 @@
       "meter": "Extended Support vCore",
       "price": 0.11,
       "region": "japanwest"
+    },
+    {
+      "effective_start": "2026-11-01T00:00:00Z",
+      "meter": "Extended Support vCore",
+      "price": 0.1,
+      "region": "jioindiacentral"
     },
     {
       "effective_start": "2025-11-01T00:00:00Z",
