@@ -4,7 +4,7 @@
 
 The top level is `{"schema_version": 1, "records": [...]}`. Keep records ordered by cloud (Azure first), service, then version, so diffs stay easy to read.
 
-It covers PostgreSQL 11 to 17 and MySQL 5.7, 8.0 and 8.4 on both clouds. PostgreSQL 18 is not included yet, on purpose.
+It covers PostgreSQL 11 to 17 and MySQL 5.7, 8.0 and 8.4 on both clouds. PostgreSQL 18, PostgreSQL 19 (preview) and MySQL 9.7 are not included yet, on purpose.
 
 The watcher does not snapshot the Azure pricing pages, the Amazon RDS pricing pages or the AWS Price List. Values from them rely on the 45-day re-check, so open them on every re-check.
 

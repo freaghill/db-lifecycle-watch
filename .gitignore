@@ -9,6 +9,9 @@ uv.lock
 # local-only working files, never published
 _bmad/
 _bmad-output/
+.agents/
 .claude/
+AGENTS.md
 CLAUDE.md
+GEMINI.md
 skills-lock.json
