@@ -1,16 +1,9 @@
 {
-  "data_verified_newest": "2026-11-04",
-  "data_verified_oldest": "2026-11-04",
+  "data_verified_newest": "2026-12-20",
+  "data_verified_oldest": "2026-12-20",
   "records": 20,
-  "sources_changed": [
-    "aws-rds-extended-support-charges",
-    "aws-rds-extended-support-overview",
-    "aws-rds-mysql-version-management",
-    "aws-rds-postgresql-release-calendar",
-    "azure-postgresql-version-policy",
-    "azure-retail-prices-extended-support"
-  ],
-  "sources_checked_on": "2026-12-15",
+  "sources_changed": [],
+  "sources_checked_on": "2026-12-20",
   "sources_failed": [],
   "sources_ok": 9,
   "sources_total": 9
