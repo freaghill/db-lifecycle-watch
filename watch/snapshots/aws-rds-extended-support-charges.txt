@@ -1,2 +1,2 @@
 ## Amazon RDS Extended Support charges
-text-sha256: c1dfb69b785d52248ad5faa15ec0e1531c2e7cc90e72ad9ef19ab8f54abe1956
+text-sha256: 1919218c04a0b0d7f97ef5347d6fae603161166a4a3d31eedb8fe9ff195664b2
