@@ -39,14 +39,9 @@
           "url": "https://prices.azure.com/api/retail/prices?$filter=productName%20eq%20%27Azure%20Database%20for%20Postgres%20Extended%20Support%27",
           "title": "Azure Retail Prices API, PostgreSQL extended support",
           "what": "Extended Support vCore price per region"
-        },
-        {
-          "url": "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/",
-          "title": "Azure Database for PostgreSQL flexible server pricing",
-          "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "One-month grace period: in extended support from 2026-08-01, billed from 2026-09-01. East US price; other regions range from 0.07 to 0.161 USD per vCore-hour (Retail Prices API)."
     },
     {
@@ -87,14 +82,9 @@
           "url": "https://prices.azure.com/api/retail/prices?$filter=productName%20eq%20%27Azure%20Database%20for%20Postgres%20Extended%20Support%27",
           "title": "Azure Retail Prices API, PostgreSQL extended support",
           "what": "Extended Support vCore price per region"
-        },
-        {
-          "url": "https://azure.microsoft.com/en-us/pricing/details/postgresql/flexible-server/",
-          "title": "Azure Database for PostgreSQL flexible server pricing",
-          "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "One-month grace period: in extended support from 2026-08-01, billed from 2026-09-01. East US price; other regions range from 0.07 to 0.161 USD per vCore-hour (Retail Prices API)."
     },
     {
@@ -142,7 +132,7 @@
           "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "One-month grace period: in extended support from 2026-08-01, billed from 2026-09-01. Year 3 rule (Azure PostgreSQL flexible server pricing page): from the third year of extended support the rate is twice the year 1 and 2 rate. No year 3 date or meter is published, so no year 3 step is listed. East US price; other regions range from 0.07 to 0.161 USD per vCore-hour (Retail Prices API)."
     },
     {
@@ -182,7 +172,7 @@
           "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The extended support page gives the one-month grace period only for versions 11, 12 and 13 and does not state when billing starts for 14, so billing start is unknown and no price step is listed. Rate when billed: 0.07 USD per vCore-hour in East US (Retail Prices API); other regions range from 0.07 to 0.161. Year 3 rule (Azure PostgreSQL flexible server pricing page): from the third year of extended support the rate is twice the year 1 and 2 rate. No year 3 date or meter is published, so no year 3 step is listed."
     },
     {
@@ -207,7 +197,7 @@
           "what": "standard support end dates"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Extended support dates for this version are not published yet."
     },
     {
@@ -232,7 +222,7 @@
           "what": "standard support end dates"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Extended support dates for this version are not published yet."
     },
     {
@@ -257,7 +247,7 @@
           "what": "standard support end dates"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Extended support dates for this version are not published yet."
     },
     {
@@ -300,7 +290,7 @@
           "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Year 3 rule (Azure MySQL flexible server pricing page): from the third year of extended support the rate is twice the year 1 and 2 rate. No year 3 date or meter is published, so no year 3 step is listed. The version policy page says servers are enrolled and charged automatically once in extended support, and its FAQ says billing starts after the Azure standard support end date. East US price; other regions range from 0.07 to 0.18 USD per vCore-hour (Retail Prices API). Microsoft has moved these dates before."
     },
     {
@@ -343,7 +333,7 @@
           "what": "year 3 is charged at twice the year 1 and 2 rate"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Year 3 rule (Azure MySQL flexible server pricing page): from the third year of extended support the rate is twice the year 1 and 2 rate. No year 3 date or meter is published, so no year 3 step is listed. The version policy page says servers are enrolled and charged automatically once in extended support, and its FAQ says billing starts after the Azure standard support end date. East US price; other regions range from 0.07 to 0.18 USD per vCore-hour (Retail Prices API). Microsoft has moved these dates before."
     },
     {
@@ -368,7 +358,7 @@
           "what": "standard and extended support dates, enrollment, billing rules"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Supported version, but the retirement table does not list it yet, so all lifecycle dates are unknown."
     },
     {
@@ -399,7 +389,7 @@
       "extended_support_end": "2027-03-31",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -423,7 +413,7 @@
           "what": "Extended Support vCPU-hour price per version and pricing year"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "In extended support from 2024-03-01, charged from 2024-04-01."
     },
     {
@@ -454,7 +444,7 @@
       "extended_support_end": "2028-02-29",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -478,7 +468,7 @@
           "what": "Extended Support vCPU-hour price per version and pricing year"
         }
       ],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-20"
     },
     {
       "id": "aws-rds-postgresql-13",
@@ -508,7 +498,7 @@
       "extended_support_end": "2029-02-28",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -532,7 +522,7 @@
           "what": "Extended Support vCPU-hour price per version and pricing year"
         }
       ],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-20"
     },
     {
       "id": "aws-rds-postgresql-14",
@@ -547,7 +537,7 @@
       "extended_support_end": "2030-02-28",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -569,9 +559,14 @@
           "url": "https://aws.amazon.com/rds/postgresql/pricing/",
           "title": "Amazon RDS for PostgreSQL pricing",
           "what": "Extended Support price depends on version; no general rate stated"
+        },
+        {
+          "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+          "title": "AWS Price List API, Amazon RDS us-east-1",
+          "what": "checked for Extended Support vCPU-hour price; none listed yet"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The AWS Price List has no Extended Support price for this version yet, and the RDS for PostgreSQL pricing page says the price depends on the version and does not state a rate for all versions, so no price steps are listed. The calendar puts the year 3 pricing start at 2029-03-01."
     },
     {
@@ -587,7 +582,7 @@
       "extended_support_end": "2031-02-28",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -609,9 +604,14 @@
           "url": "https://aws.amazon.com/rds/postgresql/pricing/",
           "title": "Amazon RDS for PostgreSQL pricing",
           "what": "Extended Support price depends on version; no general rate stated"
+        },
+        {
+          "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+          "title": "AWS Price List API, Amazon RDS us-east-1",
+          "what": "checked for Extended Support vCPU-hour price; none listed yet"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The AWS Price List has no Extended Support price for this version yet, and the RDS for PostgreSQL pricing page says the price depends on the version and does not state a rate for all versions, so no price steps are listed. The calendar puts the year 3 pricing start at 2030-03-01."
     },
     {
@@ -627,7 +627,7 @@
       "extended_support_end": "2032-02-29",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -649,9 +649,14 @@
           "url": "https://aws.amazon.com/rds/postgresql/pricing/",
           "title": "Amazon RDS for PostgreSQL pricing",
           "what": "Extended Support price depends on version; no general rate stated"
+        },
+        {
+          "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+          "title": "AWS Price List API, Amazon RDS us-east-1",
+          "what": "checked for Extended Support vCPU-hour price; none listed yet"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The AWS Price List has no Extended Support price for this version yet, and the RDS for PostgreSQL pricing page says the price depends on the version and does not state a rate for all versions, so no price steps are listed. The calendar puts the year 3 pricing start at 2031-03-01."
     },
     {
@@ -667,7 +672,7 @@
       "extended_support_end": "2033-02-28",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -689,9 +694,14 @@
           "url": "https://aws.amazon.com/rds/postgresql/pricing/",
           "title": "Amazon RDS for PostgreSQL pricing",
           "what": "Extended Support price depends on version; no general rate stated"
+        },
+        {
+          "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+          "title": "AWS Price List API, Amazon RDS us-east-1",
+          "what": "checked for Extended Support vCPU-hour price; none listed yet"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The AWS Price List has no Extended Support price for this version yet, and the RDS for PostgreSQL pricing page says the price depends on the version and does not state a rate for all versions, so no price steps are listed. The calendar puts the year 3 pricing start at 2032-03-01."
     },
     {
@@ -722,7 +732,7 @@
       "extended_support_end": "2029-06-30",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -746,7 +756,7 @@
           "what": "Extended Support vCPU-hour price per version and pricing year"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "Extended support ends more than three years after standard support; the year 3 rate applies until the end."
     },
     {
@@ -777,7 +787,7 @@
       "extended_support_end": "2029-07-31",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -801,7 +811,7 @@
           "what": "Extended Support vCPU-hour price per version and pricing year"
         }
       ],
-      "verified_on": "2026-11-04"
+      "verified_on": "2026-12-20"
     },
     {
       "id": "aws-rds-mysql-8.4",
@@ -816,7 +826,7 @@
       "extended_support_end": "2032-07-31",
       "after_extended_support": "forced upgrade",
       "auto_enrolled": true,
-      "opt_out": "Disable with the EngineLifecycleSupport setting at create, restore or later; disabling after end of standard support starts an automatic major version upgrade.",
+      "opt_out": "Disable with EngineLifecycleSupport set to open-source-rds-extended-support-disabled at create, restore or later (at the cluster level for Multi-AZ DB clusters); disabling after end of standard support starts an automatic major version upgrade.",
       "billing_notes": "Billed per vCPU-hour; Multi-AZ standby instances are billed too. Read replica billing is not stated on the charges page.",
       "sources": [
         {
@@ -838,9 +848,14 @@
           "url": "https://aws.amazon.com/rds/mysql/pricing/",
           "title": "Amazon RDS for MySQL pricing",
           "what": "Extended Support price depends on version; no general rate stated"
+        },
+        {
+          "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv",
+          "title": "AWS Price List API, Amazon RDS us-east-1",
+          "what": "checked for Extended Support vCPU-hour price; none listed yet"
         }
       ],
-      "verified_on": "2026-11-04",
+      "verified_on": "2026-12-20",
       "notes": "The AWS Price List has no Extended Support price for this version yet, and the RDS for MySQL pricing page says the price depends on the version and does not state a rate for all versions, so no price steps are listed. The calendar puts the year 3 pricing start at 2031-08-01."
     }
   ]

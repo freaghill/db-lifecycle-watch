@@ -32,7 +32,7 @@ The full numbers are in [status/status.json](status/status.json).
 - Azure Database for PostgreSQL flexible server and Amazon RDS for PostgreSQL: major versions 11 to 17.
 - Azure Database for MySQL flexible server and Amazon RDS for MySQL: 5.7, 8.0 and 8.4.
 
-PostgreSQL 18 is left out on purpose for now. Add it as a separate change once its extended support dates matter.
+PostgreSQL 18, PostgreSQL 19 (preview) and MySQL 9.7 are left out on purpose for now. Add newer GA versions as separate changes once their extended support dates matter, and leave preview releases out.
 
 ## What the watcher does not watch
 
