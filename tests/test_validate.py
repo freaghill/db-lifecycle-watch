@@ -9,10 +9,10 @@ from lifecycle import validate as v
 
 DATASET = Path(__file__).resolve().parent.parent / "data" / "lifecycle.json"
 IN_SCOPE = {
-    "azure-database-for-postgresql-flexible": ["11", "12", "13", "14", "15", "16", "17"],
+    "azure-database-for-postgresql-flexible": ["11", "12", "13", "14", "15", "16", "17", "18"],
     "azure-database-for-mysql-flexible": ["5.7", "8.0", "8.4"],
-    "rds-postgresql": ["11", "12", "13", "14", "15", "16", "17"],
-    "rds-mysql": ["5.7", "8.0", "8.4"],
+    "rds-postgresql": ["11", "12", "13", "14", "15", "16", "17", "18"],
+    "rds-mysql": ["5.7", "8.0", "8.4", "9.7"],
 }
 TODAY = dt.date(2026, 11, 4)
 
