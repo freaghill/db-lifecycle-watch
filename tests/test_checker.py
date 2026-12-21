@@ -253,10 +253,17 @@ def test_mysql_full_version_maps_to_major():
 
 @pytest.mark.parametrize("sku,expected", [
     ("Standard_E16ds_v5", 16), ("Standard_B1ms", 1), ("Standard_D4ds_v5", 4), ("Standard_B2s", 2),
+    ("Standard_E8-4ds_v4", 4), ("Standard_D16-8ds_v5", 8), ("Standard_E32-16s_v3", 16),
     ("GP_Gen5_x", None), ("", None), (None, None),
 ])
 def test_parse_vcores(sku, expected):
     assert chk.parse_vcores(sku) == expected
+
+
+def test_constrained_vcpu_sku_bills_active_vcores():
+    row = rows_for([server(sku="Standard_E8-4ds_v4")])[0]
+    assert row["size"] == "4 vCore"
+    assert row["monthly_cost_usd"] == "204.40"
 
 
 def test_unparseable_sku_gives_unknown_cost():
@@ -318,19 +325,108 @@ def test_summary_counts_unknown_costs_outside_total():
 
 # --- prices API ---
 
-def test_api_fetch_is_cached_per_region_and_engine():
+def test_api_fetch_is_cached_per_engine():
     urls = []
 
     def fetcher(url):
         urls.append(url)
         return fixture("checker_prices.json")
 
-    rows = rows_for([server(name="a"), server(name="b"), server(name="c", engine="my", version="8.0")],
-                    prices=None, fetcher=fetcher)
+    rows = rows_for([
+        server(name="a", location="eastus"),
+        server(name="b", location="westeurope"),
+        server(name="c", engine="my", version="8.0", location="eastus"),
+        server(name="d", engine="my", version="8.0", location="westeurope"),
+    ], prices=None, fetcher=fetcher)
     assert len(urls) == 2
     assert all(u.startswith("https://prices.azure.com/api/retail/prices?") for u in urls)
-    assert "armRegionName%20eq%20%27eastus%27" in urls[0]
-    assert {r["monthly_cost_usd"] for r in rows} == {"102.20"}
+    assert all("armRegionName" not in u for u in urls)
+    assert "productName%20eq%20%27Azure%20Database%20for%20Postgres%20Extended%20Support%27" in urls[0]
+    assert "productName%20eq%20%27Azure%20Database%20for%20MySQL%20Extended%20Support%27" in urls[1]
+    by = by_name(rows)
+    assert by["a"]["monthly_cost_usd"] == "102.20"
+    assert by["b"]["monthly_cost_usd"] == "unknown"
+    assert by["c"]["monthly_cost_usd"] == "102.20"
+    assert by["d"]["monthly_cost_usd"] == "102.20"
+
+
+def test_http_fetch_retries_429_with_retry_after_cap(monkeypatch):
+    import email.message
+    import io
+    import urllib.error
+
+    hdrs_capped = email.message.Message()
+    hdrs_capped["Retry-After"] = "120"
+    hdrs_small = email.message.Message()
+    hdrs_small["Retry-After"] = "5"
+    outcomes = [
+        urllib.error.HTTPError(chk.PRICES_URL, 429, "Too Many Requests", hdrs_capped, None),
+        urllib.error.HTTPError(chk.PRICES_URL, 429, "Too Many Requests", hdrs_small, None),
+        io.BytesIO(b'{"Items": []}'),
+    ]
+    sleeps = []
+
+    def fake_urlopen(req, timeout=None):
+        item = outcomes.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    monkeypatch.setattr(chk.urllib.request, "urlopen", fake_urlopen)
+    result = chk.http_fetch(chk.PRICES_URL, sleep=sleeps.append)
+    assert result == {"Items": []}
+    assert sleeps == [chk.MAX_RETRY_AFTER_SECONDS, 5]
+
+
+def test_http_fetch_retries_5xx_and_raises_after_exhaustion(monkeypatch):
+    import urllib.error
+
+    sleeps = []
+
+    def fake_urlopen(req, timeout=None):
+        raise urllib.error.HTTPError(chk.PRICES_URL, 503, "Service Unavailable", None, None)
+
+    monkeypatch.setattr(chk.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        chk.http_fetch(chk.PRICES_URL, sleep=sleeps.append)
+    assert exc.value.code == 503
+    assert sleeps == [2, 4]
+
+
+def test_http_fetch_does_not_retry_404(monkeypatch):
+    import urllib.error
+
+    calls = 0
+    sleeps = []
+
+    def fake_urlopen(req, timeout=None):
+        nonlocal calls
+        calls += 1
+        raise urllib.error.HTTPError(chk.PRICES_URL, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(chk.urllib.request, "urlopen", fake_urlopen)
+    with pytest.raises(urllib.error.HTTPError) as exc:
+        chk.http_fetch(chk.PRICES_URL, sleep=sleeps.append)
+    assert exc.value.code == 404
+    assert calls == 1 and sleeps == []
+
+
+def test_http_fetch_retries_transient_urlerror(monkeypatch):
+    import io
+    import urllib.error
+
+    outcomes = [urllib.error.URLError("temporary"), io.BytesIO(b'{"Items": []}')]
+    sleeps = []
+
+    def fake_urlopen(req, timeout=None):
+        item = outcomes.pop(0)
+        if isinstance(item, Exception):
+            raise item
+        return item
+
+    monkeypatch.setattr(chk.urllib.request, "urlopen", fake_urlopen)
+    assert chk.http_fetch(chk.PRICES_URL, sleep=sleeps.append) == {"Items": []}
+    assert sleeps == [2]
 
 
 def test_api_follows_next_page_link():
@@ -746,3 +842,37 @@ def test_summary_free_tier_line():
                      server(name="c")])
     assert "2 rows may be covered by a free tier (see notes)." in chk.summary(rows, {"sub-demo"})
     assert not any("free tier" in line for line in chk.summary(rows_for([server()]), {"sub-demo"}))
+
+
+# --- stale dataset warning ---
+
+@pytest.mark.parametrize("today_str,expect_warning", [
+    ("2026-12-19", False),  # 45 days after 2026-11-04
+    ("2026-12-20", True),   # 46 days after 2026-11-04
+])
+def test_stale_dataset_warning_threshold(capsys, today_str, expect_warning):
+    code = chk.main(
+        ["--today", today_str, "--dataset", str(DATASET), "--prices-file", str(PRICES)],
+        runner=FakeAz([{"data": [server(version="17")]}]),
+        fetcher=no_fetch,
+    )
+    out = capsys.readouterr()
+    assert code == 0
+    if expect_warning:
+        assert "warning: dataset" in out.err
+        assert "2026-11-04" in out.err
+        assert "46 days ago" in out.err
+    else:
+        assert out.err == ""
+
+
+def test_stale_dataset_warning_keeps_exit_code_1(capsys):
+    code = chk.main(
+        ["--today", "2027-01-15", "--dataset", str(DATASET), "--prices-file", str(PRICES)],
+        runner=FakeAz([{"data": [server()]}]),
+        fetcher=no_fetch,
+    )
+    out = capsys.readouterr()
+    assert code == 1
+    assert "warning: dataset" in out.err
+    assert "2026-11-04" in out.err
