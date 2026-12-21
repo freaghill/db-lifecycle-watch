@@ -6,7 +6,9 @@ or a digest of the section text. Provider prose is never stored.
 
 from __future__ import annotations
 
+import csv
 import hashlib
+import io
 import json
 import math
 import re
@@ -326,6 +328,57 @@ def extract_azure_prices(pages: list[dict]) -> str:
     return dump_json(prices)
 
 
+# --- AWS RDS Price List CSV ------------------------------------------------
+
+AWS_RDS_ENGINES = {
+    "PostgreSQL": "postgresql",
+    "MySQL": "mysql",
+}
+
+
+def extract_aws_rds_prices(text: str) -> str:
+    """engine -> sorted paid extended support rows from the AWS Price List CSV."""
+    lines = text.splitlines()
+    header_index = next(
+        (i for i, line in enumerate(lines) if line.startswith('"SKU",') or line.startswith("SKU,")),
+        None,
+    )
+    if header_index is None:
+        raise ExtractError("no CSV header row starting with SKU")
+
+    prices: dict[str, list[dict]] = {engine: [] for engine in sorted(AWS_RDS_ENGINES.values())}
+    reader = csv.DictReader(io.StringIO("\n".join(lines[header_index:])))
+    for row in reader:
+        engine = AWS_RDS_ENGINES.get((row.get("Database Engine") or "").strip())
+        if engine is None:
+            continue
+        match_text = " ".join(
+            (row.get(col) or "")
+            for col in ("Product Family", "usageType", "UsageType", "PriceDescription")
+        ).lower()
+        if "extended support" not in match_text and "extendedsupport" not in match_text:
+            continue
+        if (row.get("Currency") or "").strip() != "USD":
+            continue
+        try:
+            price = float((row.get("PricePerUnit") or "").strip())
+        except ValueError:
+            continue
+        if not math.isfinite(price) or price <= 0:
+            continue
+        prices[engine].append({
+            "description": " ".join((row.get("PriceDescription") or "").split()),
+            "price": price,
+            "unit": (row.get("Unit") or "").strip(),
+            "effective_date": (row.get("EffectiveDate") or "").strip(),
+        })
+    if not any(prices.values()):
+        raise ExtractError("no paid AWS RDS extended support price rows")
+    for rows in prices.values():
+        rows.sort(key=lambda r: (r["description"], r["unit"], r["effective_date"], r["price"]))
+    return dump_json(prices)
+
+
 def dump_json(value) -> str:
     return json.dumps(value, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
 
@@ -340,8 +393,16 @@ def extract(source: dict, payloads: list[str]) -> str:
         return extract_azure_updates([json.loads(p) for p in payloads])
     if kind == "azure-prices":
         return extract_azure_prices([json.loads(p) for p in payloads])
+    if kind == "aws-rds-prices":
+        return extract_aws_rds_prices(payloads[0])
     raise ExtractError(f"unknown kind {kind!r}")
 
 
-KINDS = ("html", "markdown", "azure-updates", "azure-prices")
-SNAPSHOT_SUFFIX = {"html": ".txt", "markdown": ".txt", "azure-updates": ".json", "azure-prices": ".json"}
+KINDS = ("html", "markdown", "azure-updates", "azure-prices", "aws-rds-prices")
+SNAPSHOT_SUFFIX = {
+    "html": ".txt",
+    "markdown": ".txt",
+    "azure-updates": ".json",
+    "azure-prices": ".json",
+    "aws-rds-prices": ".json",
+}

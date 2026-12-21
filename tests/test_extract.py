@@ -6,6 +6,7 @@ import pytest
 
 from lifecycle.extract import (
     ExtractError,
+    extract_aws_rds_prices,
     extract_azure_prices,
     extract_azure_updates,
     extract_html,
@@ -229,3 +230,80 @@ def test_prices_missing_paid_meter_for_one_engine_gives_empty_engine_without_cra
     paid_pg = json.loads(read("prices.json"))["Items"][2]
     result = json.loads(extract_azure_prices([dict(page, Items=page["Items"] + [paid_pg])]))
     assert result["mysql"] == [] and [r["price"] for r in eastus(result["postgresql"])] == [0.07]
+
+
+# --- AWS RDS Price List CSV ------------------------------------------------
+
+def test_aws_rds_prices_keeps_only_paid_usd_extended_support_for_pg_and_mysql():
+    result = json.loads(extract_aws_rds_prices(read("aws_rds_prices.csv")))
+    assert set(result) == {"mysql", "postgresql"}
+    assert result["mysql"] == [
+        {
+            "description": "USD 0.10 per hour per vCPU running RDS Extended Support for MySQL 5.7 in Year 1, Year 2",
+            "price": 0.1,
+            "unit": "vCPU-hour",
+            "effective_date": "2026-12-01",
+        },
+        {
+            "description": "USD 0.20 per hour per vCPU running RDS Extended Support for MySQL 8 in Year 3",
+            "price": 0.2,
+            "unit": "vCPU-hour",
+            "effective_date": "2026-12-01",
+        },
+    ]
+    assert result["postgresql"] == [
+        {
+            "description": "USD 0.10 per hour per vCPU running RDS Extended Support for PostgreSQL 12 in Year 1, Year 2",
+            "price": 0.1,
+            "unit": "vCPU-hour",
+            "effective_date": "2026-12-01",
+        },
+        {
+            "description": "USD 0.20 per hour per vCPU running RDS Extended Support for PostgreSQL 12 in Year 3",
+            "price": 0.2,
+            "unit": "vCPU-hour",
+            "effective_date": "2026-12-01",
+        },
+    ]
+
+
+def test_aws_rds_prices_matches_product_family_and_usage_type():
+    csv_text = (
+        '"FormatVersion","v1.0"\n'
+        '"SKU","PriceDescription","EffectiveDate","Unit","PricePerUnit","Currency","Product Family","Database Engine","UsageType"\n'
+        '"A","Year 1 fee","2026-12-01","vCPU-hour","0.10","USD","Extended Support","PostgreSQL",""\n'
+        '"B","Year 3 fee","2026-12-01","vCPU-hour","0.20","USD","","MySQL","RDS:ExtendedSupport-Yr3"\n'
+    )
+    result = json.loads(extract_aws_rds_prices(csv_text))
+    assert [r["price"] for r in result["postgresql"]] == [0.1]
+    assert [r["price"] for r in result["mysql"]] == [0.2]
+
+
+def test_aws_rds_prices_output_is_deterministic_across_row_order_and_line_endings():
+    raw = read("aws_rds_prices.csv")
+    lines = raw.splitlines()
+    header_idx = next(i for i, l in enumerate(lines) if l.startswith('"SKU",'))
+    reversed_csv = "\n".join(lines[: header_idx + 1] + list(reversed(lines[header_idx + 1 :])))
+    assert extract_aws_rds_prices(raw) == extract_aws_rds_prices(reversed_csv)
+    assert extract_aws_rds_prices(raw) == extract_aws_rds_prices(raw.replace("\n", "\r\n"))
+
+
+def test_aws_rds_prices_missing_header_or_no_paid_rows_fails():
+    with pytest.raises(ExtractError, match="no CSV header"):
+        extract_aws_rds_prices('"FormatVersion","v1.0"\n"OfferCode","AmazonRDS"\n')
+    no_paid = (
+        '"SKU","PriceDescription","EffectiveDate","Unit","PricePerUnit","Currency","Product Family","Database Engine","usageType"\n'
+        '"A","RDS Extended Support for PostgreSQL 12","2026-12-01","vCPU-hour","0","USD","","PostgreSQL",""\n'
+    )
+    with pytest.raises(ExtractError, match="no paid AWS RDS extended support price rows"):
+        extract_aws_rds_prices(no_paid)
+
+
+def test_aws_rds_prices_single_engine_leaves_other_engine_empty():
+    only_pg = (
+        '"SKU","PriceDescription","EffectiveDate","Unit","PricePerUnit","Currency","Product Family","Database Engine","usageType"\n'
+        '"A","RDS Extended Support for PostgreSQL 12","2026-12-01","vCPU-hour","0.10","USD","","PostgreSQL",""\n'
+    )
+    result = json.loads(extract_aws_rds_prices(only_pg))
+    assert result["mysql"] == []
+    assert len(result["postgresql"]) == 1

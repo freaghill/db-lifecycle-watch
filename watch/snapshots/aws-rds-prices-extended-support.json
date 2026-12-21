@@ -1,0 +1,78 @@
+{
+  "mysql": [
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for MySQL 5.7 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for MySQL 8 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for MySQL 5.7 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for MySQL 8 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    }
+  ],
+  "postgresql": [
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for PostgreSQL 10 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for PostgreSQL 11 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for PostgreSQL 12 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.10 per hour per vCPU running RDS Extended Support for PostgreSQL 13 in Year 1, Year 2",
+      "effective_date": "2026-12-01",
+      "price": 0.1,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for PostgreSQL 10 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for PostgreSQL 11 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for PostgreSQL 12 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    },
+    {
+      "description": "USD 0.20 per hour per vCPU running RDS Extended Support for PostgreSQL 13 in Year 3",
+      "effective_date": "2026-12-01",
+      "price": 0.2,
+      "unit": "vCPU-hour"
+    }
+  ]
+}
