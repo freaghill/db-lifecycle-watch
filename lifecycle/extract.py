@@ -226,6 +226,16 @@ def _norm(text: str) -> str:
     return " ".join(text.split()).casefold()
 
 
+def _block_text(blocks: list[tuple]) -> str:
+    return " ".join(
+        " ".join(b[2] if b[0] == "heading" else "\n".join(b[1]) if b[0] == "table" else b[1] for b in blocks).split()
+    )
+
+
+def _sha256(text: str) -> str:
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()
+
+
 def select_sections(blocks: list[tuple], sections: list[dict]) -> str:
     """Each section runs from its heading to the next heading of the same or a higher level."""
     out: list[str] = []
@@ -240,10 +250,19 @@ def select_sections(blocks: list[tuple], sections: list[dict]) -> str:
         body = blocks[start + 1:end]
         out.append(f"## {blocks[start][2]}")
         if section.get("keep", "tables") == "digest":
-            text = " ".join(" ".join(b[2] if b[0] == "heading" else "\n".join(b[1]) if b[0] == "table" else b[1] for b in body).split())
+            text = _block_text(body)
             if not text:
                 raise ExtractError(f"section {section['heading']!r}: no text")
-            out.append("text-sha256: " + hashlib.sha256(text.encode("utf-8")).hexdigest())
+            out.append(f"text-sha256: {_sha256(text)}")
+            for i, block in enumerate(body):
+                if block[0] != "heading":
+                    continue
+                sub_level = block[1]
+                sub_end = next(
+                    (j for j in range(i + 1, len(body)) if body[j][0] == "heading" and body[j][1] <= sub_level),
+                    len(body),
+                )
+                out.append(f"subheading-sha256: {block[2]} | {_sha256(_block_text(body[i + 1:sub_end]))}")
         else:
             tables = [b[1] for b in body if b[0] == "table" and b[1]]
             if not tables:

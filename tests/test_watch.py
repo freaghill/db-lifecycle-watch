@@ -303,6 +303,13 @@ def test_committed_sources_file_is_valid():
     assert {s["kind"] for s in sources} == {"html", "markdown", "azure-updates", "azure-prices"}
 
 
+def test_committed_snapshots_match_sources():
+    sources = watch.load_sources(watch.DEFAULT_SOURCES)
+    expected = sorted(watch.snapshot_path(watch.DEFAULT_SNAPSHOTS, s).name for s in sources)
+    actual = sorted(p.name for p in watch.DEFAULT_SNAPSHOTS.iterdir())
+    assert actual == expected
+
+
 def test_user_agent_has_no_personal_data():
     assert "@" not in watch.USER_AGENT and "http" not in watch.USER_AGENT
 
