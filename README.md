@@ -114,6 +114,8 @@ Be polite to the sources: one request per source per run (plus pagination, at mo
 
 `checker/azure_es_check.py` is a read-only script that lists your Azure Database for PostgreSQL and MySQL flexible servers, their extended support status, an estimated monthly cost and the version to upgrade to. It takes its dates from `data/lifecycle.json`. See [checker/README.md](checker/README.md).
 
+`checker/aws_es_check.py` does the same read-only check for Amazon RDS for PostgreSQL and MySQL instances using `aws rds describe-db-instances` and the dates and `us-east-1` reference prices in `data/lifecycle.json`. See [checker/AWS_README.md](checker/AWS_README.md).
+
 ## Licence
 
 - Code: MIT, see [LICENSE](LICENSE).
