@@ -93,6 +93,34 @@ def test_html_digest_section_stores_a_hash_not_the_text():
     assert "billed" not in text
 
 
+def test_html_digest_section_with_subheadings_emits_per_subheading_hashes():
+    html = (
+        "<main><h2>Policy</h2><p>Intro text.</p>"
+        "<h3>Pricing</h3><p>Costs extra.</p>"
+        "<h4>Year 3</h4><p>Higher rate.</p>"
+        "<h3>Regions</h3><p>All regions.</p>"
+        "<h2>Other</h2><p>Ignored.</p></main>"
+    )
+    sections = [{"heading": "Policy", "keep": "digest"}]
+    result = extract_html(html, sections)
+    lines = result.splitlines()
+    assert lines == [
+        "## Policy",
+        "text-sha256: " + hashlib.sha256("Intro text. Pricing Costs extra. Year 3 Higher rate. Regions All regions.".encode()).hexdigest(),
+        "subheading-sha256: Pricing | " + hashlib.sha256("Costs extra. Year 3 Higher rate.".encode()).hexdigest(),
+        "subheading-sha256: Year 3 | " + hashlib.sha256("Higher rate.".encode()).hexdigest(),
+        "subheading-sha256: Regions | " + hashlib.sha256("All regions.".encode()).hexdigest(),
+    ]
+    for prose in ("Intro text", "Costs extra", "Higher rate", "All regions", "Ignored"):
+        assert prose not in result
+
+    updated = extract_html(html.replace("All regions.", "Most regions."), sections).splitlines()
+    assert updated[1] != lines[1]
+    assert updated[2] == lines[2]
+    assert updated[3] == lines[3]
+    assert updated[4] != lines[4]
+
+
 @pytest.mark.parametrize(
     "html, message",
     [
@@ -136,6 +164,22 @@ def test_markdown_digest_changes_when_section_text_changes():
     before = extract_markdown(page, sections)
     assert extract_markdown(page.replace("Made-up", "Edited"), sections) != before
     assert extract_markdown(page.replace("Intro prose", "Other intro"), sections) == before
+
+
+def test_markdown_digest_with_subheadings_pinpoints_changed_subsection():
+    md = "# Overview\n\nLead.\n\n## Billing\n\nHourly fee.\n\n## Enrollment\n\nAutomatic.\n"
+    sections = [{"heading": "Overview", "keep": "digest"}]
+    before = extract_markdown(md, sections).splitlines()
+    assert before == [
+        "## Overview",
+        "text-sha256: " + hashlib.sha256("Lead. Billing Hourly fee. Enrollment Automatic.".encode()).hexdigest(),
+        "subheading-sha256: Billing | " + hashlib.sha256("Hourly fee.".encode()).hexdigest(),
+        "subheading-sha256: Enrollment | " + hashlib.sha256("Automatic.".encode()).hexdigest(),
+    ]
+    after = extract_markdown(md.replace("Hourly fee.", "Daily fee."), sections).splitlines()
+    assert after[1] != before[1]
+    assert after[2] != before[2]
+    assert after[3] == before[3]
 
 
 # --- Azure Updates ---------------------------------------------------------
