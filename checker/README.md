@@ -80,10 +80,10 @@ az graph query --first 1000 -o table -q "resources | where type in~ ('microsoft.
 - PostgreSQL with HA: the cost is a range from x1 to x2, with the note "HA standby billing not documented".
 - Each read replica is its own server and is priced on its own.
 - Stopped servers cost 0. Microsoft does not bill stopped servers for extended support. Azure starts a stopped server again after 7 days, and billing starts again with it.
-- vCores come from the SKU name: `Standard_D4ds_v5` is 4, `Standard_E16ds_v5` is 16, and Burstable `Standard_B1ms` is 1 and `Standard_B2s` is 2. If the name does not match this pattern, the cost shows as unknown.
+- vCores come from the SKU name: `Standard_D4ds_v5` is 4, `Standard_E16ds_v5` is 16, and Burstable `Standard_B1ms` is 1 and `Standard_B2s` is 2. Constrained-vCPU SKUs use the active count: `Standard_E8-4ds_v4` is 4 and `Standard_D16-8ds_v5` is 8. If the name does not match this pattern, the cost shows as unknown.
 - A free-account `Standard_B1ms` server may be billed through a $0 free tier meter for extended support, so the shown cost may be too high. This is not verified. Running B1ms rows with a known cost carry the note "if this is a free-account B1ms server, the free tier may cover the extended support charge", and the cost is not changed.
 - The year 3 price rule (twice the year 1 and 2 rate) is not applied, because no date or meter is published for it.
 
 ## Where the dates come from
 
-All dates come from `data/lifecycle.json`. Each record lists its sources and a `verified_on` date, and the script prints the oldest `verified_on` it used. See `data/README.md` for the fields and how the data is checked. The script contains no dates or prices of its own.
+All dates come from `data/lifecycle.json`. Each record lists its sources and a `verified_on` date, and the script prints the oldest `verified_on` it used. When the oldest `verified_on` in the dataset is over 45 days old, the script writes a warning to stderr. The exit code does not change. See `data/README.md` for the fields and how the data is checked. The script contains no dates or prices of its own.

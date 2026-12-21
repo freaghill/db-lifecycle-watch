@@ -15,6 +15,8 @@ import re
 import shutil
 import subprocess
 import sys
+import time
+import urllib.error
 import urllib.parse
 import urllib.request
 from pathlib import Path
@@ -27,6 +29,10 @@ LOOKAHEAD_DAYS = 365
 PAGE_SIZE = 1000
 MAX_INVENTORY_PAGES = 50
 MAX_PRICE_PAGES = 10
+HTTP_TIMEOUT_SECONDS = 20
+HTTP_RETRIES = 2
+MAX_RETRY_AFTER_SECONDS = 30
+STALE_DATASET_DAYS = 45
 DEFAULT_DATASET = Path(__file__).resolve().parent.parent / "data" / "lifecycle.json"
 
 ENGINES = {
@@ -237,8 +243,10 @@ def major_version(engine, row):
 
 
 def parse_vcores(sku_name):
-    m = re.match(r"^Standard_[A-Za-z]+(\d+)", sku_name or "")
-    return int(m.group(1)) if m else None
+    m = re.match(r"^Standard_[A-Za-z]+(\d+)(?:-(\d+))?", sku_name or "")
+    if not m:
+        return None
+    return int(m.group(2) if m.group(2) is not None else m.group(1))
 
 
 def version_key(version):
@@ -264,12 +272,34 @@ def upgrade_target(records, engine, today, current=None):
     return version
 
 
-def http_fetch(url):
+def _retry_after(error):
+    value = (error.headers.get("Retry-After") if error.headers else None) or ""
+    return min(int(value), MAX_RETRY_AFTER_SECONDS) if value.strip().isdigit() else None
+
+
+def http_fetch(url, *, sleep=time.sleep):
     if not url.startswith(PRICES_URL):
         raise ValueError(f"URL not allowed: {url}")
     req = urllib.request.Request(url, headers={"User-Agent": "azure-es-check"})
-    with urllib.request.urlopen(req, timeout=20) as resp:
-        return json.loads(resp.read().decode("utf-8"))
+    last_error = None
+    for attempt in range(HTTP_RETRIES + 1):
+        wait = 2 * (attempt + 1)
+        try:
+            with urllib.request.urlopen(req, timeout=HTTP_TIMEOUT_SECONDS) as resp:
+                return json.loads(resp.read().decode("utf-8"))
+        except urllib.error.HTTPError as error:
+            last_error = error
+            if error.code < 500 and error.code != 429:
+                break
+            if error.code == 429:
+                retry_after = _retry_after(error)
+                if retry_after is not None:
+                    wait = retry_after
+        except (urllib.error.URLError, http.client.HTTPException, TimeoutError, OSError) as error:
+            last_error = error
+        if attempt < HTTP_RETRIES:
+            sleep(wait)
+    raise last_error
 
 
 def page_items(page):
@@ -279,8 +309,8 @@ def page_items(page):
     return [i for i in items if isinstance(i, dict)]
 
 
-def price_items_from_api(fetcher, engine, region):
-    flt = f"productName eq '{PRICE_PRODUCTS[engine]}' and armRegionName eq '{region}'"
+def price_items_from_api(fetcher, engine):
+    flt = f"productName eq '{PRICE_PRODUCTS[engine]}'"
     url = PRICES_URL + "?" + urllib.parse.urlencode({"$filter": flt}, quote_via=urllib.parse.quote)
     items = []
     for _ in range(MAX_PRICE_PAGES):
@@ -322,16 +352,19 @@ def pick_price(items, engine, region, today):
 
 def fetch_price(engine, region, today, *, cache, fetcher=None, price_items=None):
     """USD per vCore-hour, or None. Raises the cached lookup error when the API cannot be read."""
-    key = (engine, region)
-    if key not in cache:
-        try:
-            items = price_items if price_items is not None else price_items_from_api(fetcher, engine, region)
-            cache[key] = pick_price(items, engine, region, today)
-        except (OSError, ValueError, http.client.HTTPException) as e:
-            cache[key] = e
-    if isinstance(cache[key], Exception):
-        raise cache[key]
-    return cache[key]
+    if price_items is None:
+        if engine not in cache:
+            try:
+                cache[engine] = price_items_from_api(fetcher, engine)
+            except (OSError, ValueError, http.client.HTTPException) as e:
+                cache[engine] = e
+        cached = cache[engine]
+        if isinstance(cached, Exception):
+            raise cached
+        items = cached
+    else:
+        items = price_items
+    return pick_price(items, engine, region, today)
 
 
 def load_prices_file(path):
@@ -507,6 +540,18 @@ def write_json(path, rows, today):
     Path(path).write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
 
 
+def oldest_verified_on(records):
+    dates = []
+    for rec in records.values():
+        value = rec.get("verified_on")
+        if isinstance(value, str):
+            try:
+                dates.append(dt.date.fromisoformat(value))
+            except ValueError:
+                continue
+    return min(dates) if dates else None
+
+
 def check_output_path(path):
     parent = Path(path).resolve().parent
     if not parent.is_dir() or not os.access(parent, os.W_OK):
@@ -564,6 +609,14 @@ def main(argv=None, *, runner=None, fetcher=None):
     when = f", verified on {verified[0]}" if verified else ""
     price_src = args.prices_file if args.prices_file else "Azure Retail Prices API (list price)"
     print(f"Dates: {args.dataset}{when}. Prices: {price_src}, USD, {HOURS_PER_MONTH} hours per month.")
+    oldest_verified = oldest_verified_on(records)
+    if oldest_verified is not None and (today - oldest_verified).days > STALE_DATASET_DAYS:
+        age = (today - oldest_verified).days
+        print(
+            f"warning: dataset {args.dataset} has records last verified on {oldest_verified.isoformat()} "
+            f"({age} days ago); refresh the dataset",
+            file=sys.stderr,
+        )
     if OFFER_URL:
         print(f"Help with the upgrade: {OFFER_URL}")
 
