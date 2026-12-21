@@ -283,7 +283,7 @@ def test_http_get_returns_body_after_a_503(fake_urlopen):
     calls, _ = fake_urlopen([503, "hello"])
     assert watch.http_get("https://example.com/x") == "hello"
     assert len(calls) == 2
-    assert all(ua == watch.USER_AGENT and timeout == 20 for _, ua, timeout in calls)
+    assert all(ua == watch.USER_AGENT and timeout == watch.TIMEOUT_SECONDS for _, ua, timeout in calls)
 
 
 def test_http_get_retries_network_errors(fake_urlopen):
@@ -300,7 +300,16 @@ def test_watch_never_touches_the_dataset(setup):
 
 def test_committed_sources_file_is_valid():
     sources = watch.load_sources(watch.DEFAULT_SOURCES)
-    assert {s["kind"] for s in sources} == {"html", "markdown", "azure-updates", "azure-prices"}
+    assert {s["kind"] for s in sources} == {"html", "markdown", "azure-updates", "azure-prices", "aws-rds-prices"}
+
+
+def test_aws_rds_prices_source_writes_json_snapshot(tmp_path):
+    source = {"id": "aws-prices", "kind": "aws-rds-prices", "url": "https://example.com/index.csv"}
+    fetch = FakeFetch({"https://example.com/index.csv": "aws_rds_prices.csv"})
+    assert watch.run([source], tmp_path / "snaps", fetch) == (["aws-prices"], [])
+    data = json.loads((tmp_path / "snaps" / "aws-prices.json").read_text(encoding="utf-8"))
+    assert set(data) == {"mysql", "postgresql"}
+    assert len(data["mysql"]) == 2 and len(data["postgresql"]) == 2
 
 
 def test_committed_snapshots_match_sources():

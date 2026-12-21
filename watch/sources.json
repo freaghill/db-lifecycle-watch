@@ -95,6 +95,11 @@
       "params": {
         "$filter": "productName eq 'Azure Database for Postgres Extended Support' or productName eq 'Azure Database for MySQL Extended Support'"
       }
+    },
+    {
+      "id": "aws-rds-prices-extended-support",
+      "kind": "aws-rds-prices",
+      "url": "https://pricing.us-east-1.amazonaws.com/offers/v1.0/aws/AmazonRDS/current/us-east-1/index.csv"
     }
   ]
 }

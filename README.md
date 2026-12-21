@@ -37,7 +37,7 @@ Preview releases, such as PostgreSQL 19, are left out on purpose.
 
 ## What the watcher does not watch
 
-Some cited sources have no snapshot: the Azure pricing pages, the Amazon RDS pricing pages and the AWS Price List. Prices from them are checked only by the 45-day re-check, so re-read them on every re-check. The Azure Retail Prices API is watched.
+Some cited sources have no snapshot: the Azure pricing pages and the Amazon RDS pricing pages. Prices from them are checked only by the 45-day re-check, so re-read them on every re-check. The Azure Retail Prices API and the AWS Price List CSV for Amazon RDS are watched.
 
 ## Run it
 
@@ -102,14 +102,15 @@ Add an entry to `watch/sources.json`:
 - `markdown`: the same for a `.md` page. Use it when the provider offers one (AWS does).
 - `azure-updates`: the Azure Updates API. Keeps id, title, date (last modified, else created) and link of items about PostgreSQL or MySQL and end of support, extended support, retirement, deprecation or end of life.
 - `azure-prices`: the Azure Retail Prices API. Keeps paid consumption rows in USD per engine, with region, meter name, price and effective date. Free Tier meters are dropped.
+- `aws-rds-prices`: the AWS Price List CSV for Amazon RDS. Keeps paid USD extended support rows for PostgreSQL and MySQL, with description, price, unit and effective date.
 
 `html` and `markdown` sources need `sections`. A section runs from its heading to the next heading of the same or a higher level. The heading must match exactly one heading on the page, ignoring case and spacing. With the default `"keep": "tables"`, the snapshot holds only the rows of that section's tables. With `"keep": "digest"`, it holds a SHA-256 of the section text, plus one SHA-256 per subheading if the section has any. Use it for sections without a table, so a change shows up without copying the provider's text. Then open the page to see what changed.
 
-The source counts as failed, and its old snapshot stays, when the page has no single closed `<main>`, a section is missing, or a section has no table rows or no text. Fix the heading in `sources.json` when a provider renames a section. An `azure-updates` source with no matching item, or an `azure-prices` source with no paid row for any engine, also fails.
+The source counts as failed, and its old snapshot stays, when the page has no single closed `<main>`, a section is missing, or a section has no table rows or no text. Fix the heading in `sources.json` when a provider renames a section. An `azure-updates` source with no matching item, or an `azure-prices` or `aws-rds-prices` source with no paid row for any engine, also fails.
 
 JSON sources can take `params` (query parameters, for example an OData `$filter`). Then run `python -m lifecycle.watch --only <id>` and commit the new snapshot.
 
-Be polite to the sources: one request per source per run (plus pagination, at most 10 pages), a 20 second timeout, at most 2 retries.
+Be polite to the sources: one request per source per run (plus pagination, at most 10 pages), a 60 second timeout, at most 2 retries.
 
 ## Checker
 

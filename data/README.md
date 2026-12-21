@@ -6,7 +6,7 @@ The top level is `{"schema_version": 1, "records": [...]}`. Keep records ordered
 
 It covers PostgreSQL 11 to 18 and MySQL 5.7, 8.0 and 8.4 on both clouds, plus Amazon RDS for MySQL 9.7. Preview releases, such as PostgreSQL 19, are left out on purpose.
 
-The watcher does not snapshot the Azure pricing pages, the Amazon RDS pricing pages or the AWS Price List. Values from them rely on the 45-day re-check, so open them on every re-check.
+The watcher does not snapshot the Azure pricing pages or the Amazon RDS pricing pages. Values from them rely on the 45-day re-check, so open them on every re-check.
 
 ## Fields
 
